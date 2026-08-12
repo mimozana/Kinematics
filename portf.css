@@ -23,7 +23,11 @@
 @font-face {
     font-family: 'BPGBannerSquare';
     src: url('./fonts/BPGBannerSuperSquareCaps.ttf') format('truetype');
-    font-weight: 400;
+    /* Full range, not just 400: the menu requests font-weight:700 and
+       Safari/WebKit refuses this webfont for a weight it wasn't declared
+       for, falling back to the system Georgian font (SF Georgian on Mac).
+       A range resolves every weight to this file, as Chrome already did. */
+    font-weight: 100 900;
     font-style: normal;
 }
 

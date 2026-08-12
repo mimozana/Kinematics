@@ -199,6 +199,57 @@ document.addEventListener('DOMContentLoaded', function() {
         window.addEventListener('load', moveBracket);
         window.addEventListener('resize', moveBracket);
     }());
+
+// ============================================================
+// ABOUT YOU — BEAT 1 HERO: cycling-word mirror
+// Runs once on load: fast at first, decelerating, landing on a fixed
+// final word — "invisible" — a deliberate callback to the quiz's
+// lowest-tier label. Reads the active language live each tick, so a
+// language switch mid-cycle just changes which list it's pulling from.
+// Once landed, the word gets real data-ge/data-en attributes so it
+// folds into the site's normal language-toggle handling afterward
+// instead of needing its own special-case re-render logic.
+// ============================================================
+(function () {
+    const wordEl = document.getElementById('ay-cycle-word');
+    const settleEl = document.getElementById('ay-hero-settle');
+    if (!wordEl) return;
+
+    const WORDS = {
+        ge: ['ჩვეულებრივი', 'ერთნაირი', 'შეუმჩნეველი', 'მოსაწყენი', 'დავიწყებადი', 'ჩანაცვლებადი', 'უხილავი'],
+        en: ['ordinary', 'the same', 'unnoticed', 'boring', 'forgettable', 'replaceable', 'invisible']
+    };
+
+    function currentLang() {
+        return document.body.getAttribute('data-lang') === 'en' ? 'en' : 'ge';
+    }
+
+    function land() {
+        const lastGe = WORDS.ge[WORDS.ge.length - 1];
+        const lastEn = WORDS.en[WORDS.en.length - 1];
+        wordEl.setAttribute('data-ge', lastGe);
+        wordEl.setAttribute('data-en', lastEn);
+        wordEl.textContent = currentLang() === 'en' ? lastEn : lastGe;
+        if (settleEl) setTimeout(() => settleEl.classList.add('is-visible'), 400);
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) { land(); return; }
+
+    let step = 0;
+    const totalSteps = 22;
+    function tick() {
+        if (step >= totalSteps - 1) { land(); return; }
+        const list = WORDS[currentLang()];
+        wordEl.textContent = list[step % (list.length - 1)];
+        step++;
+        const t = step / totalSteps;
+        const delay = 80 + (380 - 80) * (t * t); // ease-out: fast start, slow landing
+        setTimeout(tick, delay);
+    }
+    tick();
+}());
+
 // ============================================================
 // CINEMATIC REVEALS — manifesto statements assemble on scroll.
 // Reveal-once (unobserve after firing) so statements don't

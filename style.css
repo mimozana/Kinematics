@@ -51,6 +51,18 @@
     font-style: normal;
 }
  
+/* Anodina Extra Bold (dossier flag labels, EN). Given its own family
+   name rather than registered as a weight of 'Anodina' — that relies on
+   the browser's font-weight matching picking this exact face, which
+   wasn't reliably happening; a dedicated name always resolves to this
+   file, no matching ambiguity possible. */
+@font-face {
+    font-family: 'AnodinaExtraBold';
+    src: url('./fonts/Anodina-ExtraBold.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
 /* Anodina Extra Light (Menu links - 200) */
 @font-face {
     font-family: 'Anodina'; 
@@ -560,95 +572,71 @@ body.menu-open .dimmer-overlay {
                 z-index 0s linear 0s;
 }
 
-/* --px/--py: landing offset; --fx: far-point offset of the pull gesture */
-#paper-photo     { top: 2px;   left: 25px; z-index: 1; --z: 1; --px: 476px; --py: 38px;   --fx: 715px; }
-#paper-marketing { top: 82px;  left: 40px; z-index: 2; --z: 2; --px: 500px; --py: -42px;  --fx: 695px; }
-#paper-brand     { top: 162px; left: 55px; z-index: 3; --z: 3; --px: 465px; --py: -122px; --fx: 675px; }
+/* --px/--py: landing offset (in the stack's own local coordinate space);
+   --fx: far-point offset of the pull gesture; --os: how much bigger the
+   open sheet reads versus resting size. These are ONE set, used at every
+   viewport width — the whole stack (folder + papers) scales uniformly
+   via .papers-stack's own transform, so a paper landing correctly framed
+   at one size stays correctly framed at every size, automatically. This
+   replaces the old system where the folder itself also slid sideways by
+   a separate hand-tuned amount per breakpoint (to make room for the
+   pull-out) — that required retuning both numbers together every time
+   the design changed, and was the source of every clipping bug here. */
+#paper-photo     { top: 2px;   left: 25px; z-index: 1; --z: 1; --px: 55px; --py: 20px;  --fx: 715px; --os: 1.15; }
+#paper-marketing { top: 82px;  left: 40px; z-index: 2; --z: 2; --px: 40px; --py: 23px;   --fx: 695px; --os: 1.15; }
+#paper-brand     { top: 162px; left: 55px; z-index: 3; --z: 3; --px: 25px; --py: -67px;  --fx: 675px; --os: 1.15; }
 
 /* ── pull-out choreography ──────────────────────────────────────────
    Out: unstick → fast glide along the sheet's plane (trailing tilt) →
    lay-down with rotation overshoot → friction settle. The paper keeps
    its stack depth while travelling and only tops the pile once clear.
    In: quick lift, slide home, settle back into the stack angle.      */
+/* NOTE: the pull-out/push-in journey is animated from script.js via the
+   Web Animations API — Safari can't resolve the var()-based positions
+   inside @keyframes, so CSS only holds the static open pose here and
+   the transition acts as the graceful fallback glide. */
 #paper-photo.is-open,
 #paper-marketing.is-open,
 #paper-brand.is-open {
     z-index: 20;
     cursor: pointer;
-    transform: translate(var(--px), var(--py)) rotate(0deg);
-    animation: paper-pull-out 0.95s cubic-bezier(0.3, 0.6, 0.3, 1) both;
+    transform: translate(var(--px), var(--py)) rotate(0deg) scale(var(--os));
     /* z flips mid-gesture, while the paper hesitates out in open space —
        nothing overlaps at that moment, so the swap is never visible */
     transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
                 z-index 0s linear 0.32s;
 }
-#paper-photo.is-closing,
-#paper-marketing.is-closing,
-#paper-brand.is-closing {
-    animation: paper-push-in 0.95s cubic-bezier(0.3, 0.5, 0.3, 1) both;
-}
-.brand-paper.no-anim { animation: none !important; }
 
-/* out: mirrors the push-in gesture — committed pull clear of the stack,
-   micro-beat in open space (z flips here), then laid down onto the dossier */
-@keyframes paper-pull-out {
-    0% {
-        transform: translate(0, 0) rotate(2.19deg) scale(1);
-        animation-timing-function: cubic-bezier(0.5, 0.05, 0.5, 0.9);
-    }
-    30% { /* pulled fully clear of the stack — lifted toward the viewer */
-        transform: translate(var(--fx), calc(var(--py) * 0.75 + 12px)) rotate(1.4deg) scale(1.05);
-        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    38% { /* micro-beat in open space — comes to the top here */
-        transform: translate(calc(var(--fx) + 15px), calc(var(--py) * 0.78 + 11px)) rotate(1.2deg) scale(1.055);
-        animation-timing-function: cubic-bezier(0.45, 0.08, 0.3, 1);
-    }
-    82% { /* laid back over the dossier — skids a hair past the mark */
-        transform: translate(calc(var(--px) * 0.97), calc(var(--py) - 3px)) rotate(-0.6deg) scale(1.008);
-        animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
-    }
-    100% {
-        transform: translate(var(--px), var(--py)) rotate(0deg) scale(1);
-    }
-}
+/* (the paper-pull-out / paper-push-in keyframes that used to live here
+   moved to script.js as Web Animations API frames — Safari can't resolve
+   var()/calc() inside @keyframes, which broke the motion on Apple.) */
 
-/* in: lift back out to open space (z drops there, unseen) → slide home
-   into the stack → settle at the resting angle */
-@keyframes paper-push-in {
-    0% {
-        transform: translate(var(--px), var(--py)) rotate(0deg) scale(1);
-        z-index: 20;
-        animation-timing-function: cubic-bezier(0.5, 0.05, 0.5, 0.9);
-    }
-    30% { /* lifted back out, clear of everything — raised off the pile */
-        transform: translate(var(--fx), calc(var(--py) * 0.8 + 10px)) rotate(1.3deg) scale(1.05);
-        z-index: 20;
-        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    38% { /* micro-hold in open space — drops into the pile here */
-        transform: translate(calc(var(--fx) + 15px), calc(var(--py) * 0.8 + 11px)) rotate(1.5deg) scale(1.045);
-        z-index: var(--z);
-        animation-timing-function: cubic-bezier(0.45, 0.08, 0.3, 1);
-    }
-    82% { /* slides home fast, tucking under the stack */
-        transform: translate(calc(var(--px) * 0.05), calc(var(--py) * 0.06)) rotate(2.5deg) scale(1.005);
-        z-index: var(--z);
-        animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
-    }
-    100% {
-        transform: translate(0, 0) rotate(2.19deg) scale(1);
-        z-index: var(--z);
-    }
-}
-
-/* the dossier eases left while a sheet is out, keeping the pair framed */
+/* The folder's own size (--stack-scale) is the one thing that changes
+   across breakpoints below — set via a variable so the two rules below
+   (resting / has-open) don't need to be repeated in every tier. The
+   paper's landing position is scale-invariant (see --px/--py/--os
+   above), so it stays correctly framed automatically at every size. */
 .papers-stack {
+    --stack-scale: 1.2;
     flex-shrink: 0; /* keep the 760px coordinate box on narrow viewports */
-    transform: scale(1.2);
+    transform: scale(var(--stack-scale));
+    will-change: transform;
     transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
 }
-.papers-stack.has-open { transform: translateX(-240px) scale(1.2); }
+/* Sideways ease while a sheet is out — the folder steps out of the
+   paper's way as it pulls out to the right. The shift GROWS with the
+   viewport (−60px at 1240, more as the screen widens) so wide screens
+   get a more pronounced, lively slide. Stays clip-safe by construction:
+   the shift grows at 0.28·width, but the empty margin beside the
+   centered dossier grows at ~0.5·width, so the gap only widens as the
+   screen gets bigger — it can never catch the edge. Desktop only
+   (≥1240px); the 1024–1239 tier and mobile are too tight for a shift
+   and never had one. */
+@media (min-width: 1240px) {
+    .papers-stack.has-open {
+        transform: translateX(calc(-45px - (100vw - 1240px) * 0.28)) scale(var(--stack-scale));
+    }
+}
 
 /* the rest of the stack loosens while a sheet is out */
 .papers-stack.has-open #paper-photo:not(.is-open)     { transform: translate(3px, -2px) rotate(1.75deg); }
@@ -668,126 +656,48 @@ body.menu-open .dimmer-overlay {
     }
 }
 
-/* ══ responsive dossier — tablets & phones ══
-   Same slide-right gesture as desktop — the sheet briefly exits the
-   frame at the far beat (z flips there), then comes back and lays down
-   ON TOP of the dossier, slightly enlarged for reading. */
-@media (max-width: 1500px) {
-    .papers-stack.has-open { transform: none; } /* no sideways reframing */
-
-    #paper-photo     { --px: 55px; --py: 157px; --os: 1.35; }
-    #paper-marketing { --px: 40px; --py: 23px;  --os: 1.35; }
-    #paper-brand     { --px: 25px; --py: -67px; --os: 1.35; }
-
-    #paper-photo.is-open,
-    #paper-marketing.is-open,
-    #paper-brand.is-open {
-        transform: translate(var(--px), var(--py)) rotate(0deg) scale(var(--os));
-        animation-name: paper-pull-out-m;
-    }
-    #paper-photo.is-closing,
-    #paper-marketing.is-closing,
-    #paper-brand.is-closing {
-        animation-name: paper-push-in-m;
-    }
-}
-
-/* tablets (600-950px): 1.35x is too large here too (needs ~900px+ to fit
-   safely) — use a middle scale so the card still enlarges but stays clear
-   of the edges. --os drives both the static transform above and the
-   keyframes' scale ratios below. */
-@media (max-width: 950px) {
-    #paper-photo     { --px: 55px; --py: 157px; --os: 0.78; }
-    #paper-marketing { --px: 40px; --py: 23px;  --os: 0.78; }
-    #paper-brand     { --px: 25px; --py: -67px; --os: 0.78; }
-}
-
 /* the flag's tab overhangs the card's right edge by design (that's the
    cascading-tabs look). On mobile/tablet, once open for reading, slide it
    left so the label text stays clear of the screen edge — the arrow/tail
    simply tucks further under the card instead of poking further out. */
-@media (max-width: 950px) {
+@media (max-width: 1239px) {
     #paper-photo.is-open .brand-flag     { left: 222px; }
     #paper-marketing.is-open .brand-flag { left: 183px; }
     #paper-brand.is-open .brand-flag     { left: 203px; }
 }
 
-/* out: same rightward pull as desktop — exits the frame at the far beat,
-   then comes back and lays down centered on top, enlarged for reading */
-@keyframes paper-pull-out-m {
-    0% {
-        transform: translate(0, 0) rotate(2.19deg) scale(1);
-        animation-timing-function: cubic-bezier(0.5, 0.05, 0.5, 0.9);
-    }
-    30% { /* pulled fully clear of the stack, off the right of the frame */
-        transform: translate(var(--fx), 12px) rotate(1.4deg) scale(calc(var(--os) * 0.8296));
-        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    38% { /* micro-beat out of frame — comes to the top here */
-        transform: translate(calc(var(--fx) + 15px), 11px) rotate(1.2deg) scale(calc(var(--os) * 0.8444));
-        animation-timing-function: cubic-bezier(0.45, 0.08, 0.3, 1);
-    }
-    82% { /* laid back over the dossier — lands a hair past the mark */
-        transform: translate(calc(var(--px) - 4px), calc(var(--py) + 6px)) rotate(-0.6deg) scale(calc(var(--os) * 0.9852));
-        animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
-    }
-    100% {
-        transform: translate(var(--px), var(--py)) rotate(0deg) scale(var(--os));
-    }
-}
+/* (paper-pull-out-m / paper-push-in-m also moved to script.js — see the
+   note above the desktop rules.) */
 
-/* in: slide back out of frame to the right (drops into the pile there),
-   then home into the slot */
-@keyframes paper-push-in-m {
-    0% {
-        transform: translate(var(--px), var(--py)) rotate(0deg) scale(var(--os));
-        z-index: 20;
-        animation-timing-function: cubic-bezier(0.5, 0.05, 0.5, 0.9);
-    }
-    30% { /* back out past the frame edge */
-        transform: translate(var(--fx), 10px) rotate(1.3deg) scale(calc(var(--os) * 0.8296));
-        z-index: 20;
-        animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
-    }
-    38% { /* micro-hold out of frame — drops into the pile here */
-        transform: translate(calc(var(--fx) + 15px), 11px) rotate(1.5deg) scale(calc(var(--os) * 0.8148));
-        z-index: var(--z);
-        animation-timing-function: cubic-bezier(0.45, 0.08, 0.3, 1);
-    }
-    82% { /* slides home into its slot */
-        transform: translate(calc(var(--px) * 0.05), calc(var(--py) * 0.06)) rotate(2.5deg) scale(calc(var(--os) * 0.7481));
-        z-index: var(--z);
-        animation-timing-function: cubic-bezier(0.3, 0.7, 0.4, 1);
-    }
-    100% {
-        transform: translate(0, 0) rotate(2.19deg) scale(1);
-        z-index: var(--z);
-    }
-}
-
-/* scale the whole dossier down with the viewport. The scale applies in
-   BOTH states — the dossier never changes size when a paper opens; only
-   the paper zooms, so --os compensates per tier (effective size on screen
-   = stack scale x --os). */
+/* scale the whole dossier down with the viewport — the paper's own
+   reading-size boost (--os, set once above) stays constant, since the
+   uniform stack scale already accounts for the viewport size. */
 @media (max-width: 800px) {
     .paper-demo-section { overflow-x: clip; padding: 80px 0; }
-    .papers-stack,
-    .papers-stack.has-open {
-        transform: scale(0.8);
+    .papers-stack {
+        --stack-scale: 0.8;
         transform-origin: center top;
         margin-bottom: -150px;
     }
-    #paper-photo, #paper-marketing, #paper-brand { --os: 1; }
+    /* the folder itself keeps shrinking with the viewport, but the open
+       card gets an extra reading-size boost on top of that so its text
+       doesn't shrink in lockstep — otherwise it becomes hard to read
+       well before the folder itself feels small. */
+    #paper-photo, #paper-marketing, #paper-brand { --os: 1.2; }
 }
 @media (max-width: 640px) {
     .paper-demo-section { padding: 60px 0; }
-    .papers-stack,
-    .papers-stack.has-open { transform: scale(0.62); margin-bottom: -285px; }
+    .papers-stack { --stack-scale: 0.62; margin-bottom: -285px; }
+    #paper-photo, #paper-marketing, #paper-brand { --os: 1.2; }
 }
 @media (max-width: 480px) {
-    .papers-stack,
-    .papers-stack.has-open { transform: scale(0.48); margin-bottom: -390px; }
-    #paper-photo, #paper-marketing, #paper-brand { --os: 1.29; }
+    .papers-stack { --stack-scale: 0.48; margin-bottom: -390px; }
+    #paper-photo, #paper-marketing, #paper-brand { --os: 1.2; }
+}
+@media (max-width: 340px) {
+    /* narrowest phones (old iPhone SE etc.) — the 480px tier's boost is
+       just wide enough to clip at this width, so ease it back down. */
+    #paper-photo, #paper-marketing, #paper-brand { --os: 1.05; }
 }
 
 .papers-folder-bg {
@@ -951,6 +861,11 @@ body.menu-open .dimmer-overlay {
 body[data-lang="en"] .paper-demo-section .lang-ge { display: none !important; }
 body:not([data-lang="en"]) .paper-demo-section .lang-en { display: none !important; }
 
+.brand-flag-label.lang-en {
+    font-family: 'AnodinaExtraBold', Impact, sans-serif;
+    font-weight: normal;
+}
+
 /* Georgian flag labels use LGV Big Noodle (BBH Hegarty has no Georgian) */
 .brand-flag-label.lang-ge {
     font-family: 'LGVBigNoodle', 'BPGBannerSquare', sans-serif;
@@ -982,7 +897,7 @@ body:not([data-lang="en"]) .paper-demo-section .lang-en { display: none !importa
 .lens-section {
     background: #000;
     width: 100%;
-    padding: 80px 0 100px;
+    padding: 20px 0 24px;
     display: flex;
     justify-content: center;
 }
@@ -997,15 +912,27 @@ body:not([data-lang="en"]) .paper-demo-section .lang-en { display: none !importa
     display: block;
     user-select: none;
 }
-.lens-base { opacity: 0.7; }
+/* shav (lens photo): 70% at rest, brightens to 90% on hover (desktop)
+   or once scrolled into view (mobile) */
+.lens-base {
+    opacity: 0.7;
+    transition: opacity 0.6s ease;
+}
+.lens-stack:has(.lens-hover-zone:hover) .lens-base { opacity: 0.9; }
+
+/* diagrama: 20% at rest, fully reveals to 100% on the same interaction */
 .lens-diagram {
     position: absolute;
     inset: 0;
-    opacity: 0.3;
-    transform: translateX(0px);
+    opacity: 0.2;
+    /* nudged 5px right to sit exactly on the lens — the diagram overlay
+       was slightly off-centre against the photo underneath. Fixed px, so
+       it holds the same 5px correction at every responsive width. */
+    transform: translateX(5px);
     transition: opacity 0.7s ease;
     pointer-events: none;
 }
+.lens-stack:has(.lens-hover-zone:hover) .lens-diagram { opacity: 1; }
 /* hover zone sized to the lens itself (measured against the photo's
    actual bright/visible bounds, not the full transparent-edged frame) */
 .lens-hover-zone {
@@ -1015,16 +942,15 @@ body:not([data-lang="en"]) .paper-demo-section .lang-en { display: none !importa
     right: 16.2%;
     bottom: 20.9%;
 }
-.lens-hover-zone:hover ~ .lens-diagram { opacity: 1; }
 
-/* touch devices & phones: default dim, reveals to full opacity once
-   scrolled into view — a one-shot cinematic reveal, not hover-based */
+/* touch devices & phones: both brighten once scrolled into view —
+   a one-shot cinematic reveal, not hover-based */
 @media (hover: none), (max-width: 768px) {
-    .lens-diagram { opacity: 0.3; }
+    .lens-stack.in-view .lens-base { opacity: 0.9; }
     .lens-stack.in-view .lens-diagram { opacity: 1; }
 }
 @media (max-width: 768px) {
-    .lens-section { padding: 8px 0 12px; }
+    .lens-section { padding: 4px 0 8px; }
 }
 
 /* --- 5. CONTACT SECTION STYLING --- */
@@ -1066,24 +992,45 @@ body:not([data-lang="en"]) .contact-cta-headline.lang-en { display: none !import
     font-weight: 400;
 }
 
+/* The wrapper is the single moving part. Its width is set in JS to match
+   the current word, and this one transition drives everything: because
+   the wrapper is centred within the (text-align:center) headline, growing
+   its width pushes both edges outward symmetrically about a fixed centre.
+   The brackets are pinned to those edges and the word is pinned to the
+   centre, so the frame opens and closes smoothly around a stationary word
+   — no per-element position animation, nothing to desync. */
 .dynamic-text-wrapper {
-    display: inline-flex; 
-    justify-content: center;
-    transition: width 0.3s ease-out; 
-    overflow: hidden; 
-    padding: 0 5px; 
-}
- 
-.dynamic-term {
+    position: relative;
     display: inline-block;
-    /* brackets are baked into the text itself (JS sets "[ word ]" as one
-       string) — keeps them glued to the first/last line if the word
-       breaks onto two lines, instead of them baseline-aligning oddly
-       as separate sibling elements next to a multi-line inline-block */
-    transition: opacity 0.3s ease-in-out;
+    height: 1.15em;
+    vertical-align: middle;
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: width;
 }
- 
- 
+
+/* Each bracket rides just outside a wrapper edge (right:100% => its right
+   edge meets the wrapper's left edge, and vice-versa), so they travel with
+   the edges as the width transitions — no JS positioning needed. */
+.dt-bracket {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+}
+.dt-bracket-l { right: 100%; margin-right: 0.18em; }
+.dt-bracket-r { left: 100%;  margin-left: 0.18em; }
+
+/* Pinned to the wrapper's centre so it never drifts while the frame
+   resizes; only its opacity cross-fades on each swap. */
+.dynamic-term {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    transition: opacity 0.28s ease-in-out;
+}
+
 .contact-form {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1316,30 +1263,12 @@ body:not([data-lang="en"]) .contact-cta-headline.lang-en { display: none !import
     }
  
  
-    /* "[" + word + "]" render as one unbreakable, scalable unit — a long
-       word can no longer split the brackets onto their own lines. If it's
-       still too wide for the screen, JS scales the whole unit down to fit
-       (see fitDynamicTerm in script.js) instead of letting it wrap/clip. */
+    /* Long words that would overflow a narrow screen are scaled down as a
+       unit by JS (see fitDynamicTerm in script.js); the frame stays a
+       single centred line, same structure as desktop. */
     .dynamic-text-wrapper {
-        display: inline-block;
-        width: auto !important;
         max-width: 100%;
-        padding: 0;
-        line-height: 1.2;
-        white-space: nowrap;
         transform-origin: center;
-    }
-
-    .dynamic-term {
-        display: inline-block;
-        text-align: center;
-        padding: 0;
-        /* pre-line: a literal \n in a word (e.g. "EMOTIONAL\nMARKETING")
-           breaks onto two lines instead of running too wide for the
-           screen; words without \n still render on a single line same
-           as before. Desktop is untouched — its default white-space
-           collapses \n to a space, same as always. */
-        white-space: pre-line;
     }
 
     /* NEW: Centering text in the About section for screens <= 700px */
@@ -1711,7 +1640,13 @@ body:not([data-lang="en"]) .off-canvas-menu .menu-links a {
 @font-face {
     font-family: 'BPGBannerSquare';
     src: url('./fonts/BPGBannerSuperSquareCaps.ttf') format('truetype');
-    font-weight: 400;
+    /* Declared as a full range, not just 400: the menu (and other Georgian
+       display text) request font-weight:700. Safari/WebKit does strict
+       weight-matching — with only a 400 face declared it refuses this
+       webfont for a 700 request and falls back to the system Georgian font
+       (SF Georgian on macOS). A range makes every weight resolve to this
+       single file (synthesised bold), the way lenient Chrome already did. */
+    font-weight: 100 900;
     font-style: normal;
 }
 /* Courier Prime via Google Fonts — loaded inline below via <link> */
@@ -1732,6 +1667,12 @@ body:not([data-lang="en"]) .off-canvas-menu .menu-links a {
     position: relative;
     overflow: visible;
     padding: 0;
+    /* the falcon PNG carries ~24% transparent padding at its top; crop
+       part of that dead space so the section sits closer to the hero
+       above. vw-based (not a fixed px) so it scales with the
+       illustration's own vw-sized width at every breakpoint instead of
+       ever overshooting into the hero on narrower screens. */
+    margin-top: -7vw;
     transition: padding-bottom 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
@@ -1867,6 +1808,10 @@ body[data-lang="en"] .apa-text-en { display: flex; }
        and the menu icon with it — off the visible screen */
     .apa-section {
         overflow-x: clip;
+        /* mobile's illustration is 148vw (vs 85vw on desktop) — the
+           transparent top padding scales with it, so the crop needs a
+           larger vw value here to still land inside the safe zone */
+        margin-top: -9vw;
     }
     /* the PNG canvas has ~26% transparent padding on each side; these
        values put the VISIBLE art's left edge ~31px from the border and
@@ -1907,47 +1852,42 @@ body[data-lang="en"] .apa-text-en { display: flex; }
    transform: scale(). Scale overflows the layout box visually, and
    .paper-demo-section clips (overflow: hidden) — so each tier's
    padding covers the scaled overhang: (750 x (S - 1)) / 2 per side.
-   Above 1500px the pull-out gesture needs sideways room, so the
-   open-state translateX is retuned per tier to keep both the
-   dossier and the pulled sheet fully in frame.
+   The paper's open position/size (--px/--py/--os, set once, above)
+   is scale-invariant, so it's correctly framed at every tier here
+   without needing its own per-tier tuning.
    ═══════════════════════════════════════════════════════════ */
 
-/* small desktop / laptop */
 @media (min-width: 1024px) {
     .paper-demo-section { padding: 150px 0; }
-    .papers-stack,
-    .papers-stack.has-open { transform: scale(1.3); }
-    /* keep the opened sheet at its former on-screen reading size
-       (~1.35 effective): the stack itself is already scaled */
-    #paper-photo, #paper-marketing, #paper-brand { --os: 1.04; }
+    .papers-stack { --stack-scale: 1.3; }
 }
 
-/* standard desktop */
+/* "Laptop L" — UNSKIPPABLE bumped up a size here too */
+@media (min-width: 1240px) and (max-width: 1500px) {
+    .top-text { font-size: 9vw; }
+    .main-text { font-size: 17.5vw; }
+}
+
 @media (min-width: 1240px) {
     .paper-demo-section { padding: 180px 0; }
-    .papers-stack,
-    .papers-stack.has-open { transform: scale(1.4); }
-    #paper-photo, #paper-marketing, #paper-brand { --os: 0.96; }
-}
-
-/* wide desktop — the >1500px pull-out shifts the dossier left while a
-   sheet is out; translateX is sized so neither edge leaves the frame */
-@media (min-width: 1501px) {
-    .paper-demo-section { padding: 180px 0; }
-    .papers-stack { transform: scale(1.4); }
-    .papers-stack.has-open { transform: translateX(-190px) scale(1.4); }
+    .papers-stack { --stack-scale: 1.4; }
 }
 
 @media (min-width: 1700px) {
     .paper-demo-section { padding: 210px 0; }
-    .papers-stack { transform: scale(1.5); }
-    .papers-stack.has-open { transform: translateX(-200px) scale(1.5); }
+    .papers-stack { --stack-scale: 1.5; }
+    /* the stack itself is already big here — the extra reading-size
+       boost (--os) on top of that made the open card nearly as wide as
+       the whole folder, covering it completely instead of just the
+       intended slight overlap with the other flags. Ease it off as the
+       stack's own scale grows. */
+    #paper-photo, #paper-marketing, #paper-brand { --os: 0.85; }
 }
 
 @media (min-width: 1920px) {
     .paper-demo-section { padding: 250px 0; }
-    .papers-stack { transform: scale(1.6); }
-    .papers-stack.has-open { transform: translateX(-220px) scale(1.6); }
+    .papers-stack { --stack-scale: 1.6; }
+    #paper-photo, #paper-marketing, #paper-brand { --os: 0.92; }
 }
 
 /* ═══ dossier flag labels — phone readability ═══

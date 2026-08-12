@@ -5,43 +5,15 @@
     // DATA (verbatim from the brand-health-quiz guide)
     // ============================================================
 
-    const QUOTES = [
-        {
-            author: { ge: 'ჟან-ჟაკ რუსო', en: 'Jean-Jacques Rousseau' },
-            text: {
-                ge: '„გულწრფელი გული ყოველთვის იპოვის გზას, რომ სხვების გულებამდე მიაღწიოს.“',
-                en: '"A sincere heart will always find a way to reach the hearts of others."'
-            }
-        },
-        {
-            author: { ge: 'სოკრატე', en: 'Socrates' },
-            text: {
-                ge: '„გულწრფელობა იწყება იმით, რომ იცოდე, რა არ იცი.“',
-                en: '"Sincerity begins with knowing what you do not know."'
-            }
-        },
-        {
-            author: { ge: 'ვაჟა-ფშაველა', en: 'Vaja-Pshavela' },
-            text: {
-                ge: '„გულწრფელი სიტყვა მთას გადაანგრევს, თუ გულიდან მოდის.“',
-                en: '"A sincere word can move mountains, if it truly comes from the heart."'
-            }
-        },
-        {
-            author: { ge: 'აკაკი წერეთელი', en: 'Akaki Tsereteli' },
-            text: {
-                ge: '„გულწრფელი სიტყვა ხმალია, რომელიც სიყვარულით ჭრის და სიმართლით კურნავს.“',
-                en: '"A sincere word is a sword that cuts with love and heals with truth."'
-            }
-        },
-        {
-            author: { ge: 'კონფუცი', en: 'Confucius' },
-            text: {
-                ge: '„გულწრფელი ადამიანი თავის სიტყვებსა და საქმეებს ერთმანეთთან ამთხვევს.“',
-                en: '"A sincere person brings their words and deeds into perfect harmony."'
-            }
-        }
-    ];
+    // A rotating pool of Rousseau/Socrates/Confucius quotes used to sit here —
+    // generic borrowed-authority inspiration on sincerity, which is exactly
+    // the "polished/generic" feel this brand positions itself against. One
+    // fixed, in-house line instead: no author (it's not borrowed credibility),
+    // provocative rather than sincere-sounding.
+    const QUOTE = {
+        ge: 'სამი წუთით საკუთარ თავს ნუ მოატყუებთ — მერე, ნება თქვენია.',
+        en: 'Three minutes without lying to yourself. After that, it\'s your call.'
+    };
 
     // Score per option: idx 0 = 0 pts, idx 1 = 5 pts, idx 2 = 10 pts. Max = 70.
     const QUESTIONS = [
@@ -119,7 +91,7 @@
                     ge: 'ჩვენს პროდუქტს/სერვისს ყიდულობენ მხოლოდ მაშინ, როცა კონკრეტული პრობლემის გადაჭრა სურთ (მაგ. „მჭირდება ბინა“).',
                     en: 'People only come to us to solve a specific, immediate problem (e.g., "I just need an apartment").',
                     feedback: {
-                        ge: 'როცა მომხმარებელთან მხოლოდ საჭიროება გაკავშირებთ, ერთგულებაზე საუბარი რთულია.',
+                        ge: 'საჭიროება გაკავშირებთ მხოლოდ მანამ, სანამ სხვა ვინმე უფრო იაფად არ გაჩნდება.',
                         en: 'When necessity is your only tether to a customer, loyalty is just a transaction.'
                     }
                 },
@@ -199,7 +171,7 @@
                     ge: 'განზრახ საპირისპირო მიმართულებით მივდივართ, რათა ჩვენი „ერთადერთობა“ დავამკვიდროთ.',
                     en: 'We deliberately head the other way to double down on our "onliness."',
                     feedback: {
-                        ge: 'ინდივიდუალიზმი ბრენდინგში ყველაზე მეტად ფასდება.',
+                        ge: 'განსხვავებულობა ერთადერთი უპირატესობაა, რომლის კოპირებაც არავის შეუძლია.',
                         en: 'Differentiation is the only sustainable competitive advantage.'
                     }
                 }
@@ -247,15 +219,15 @@
                     ge: 'ისინი მარტივად ჩანაცვლებდნენ ჩვენს ბრენდს სხვა კონკურენტით.',
                     en: 'Customers would migrate to a competitor without a second thought.',
                     feedback: {
-                        ge: 'ბევრ რამეზეა სამუშაო…',
+                        ge: 'ეს არის საქონლის განმარტება. ბრენდის — არა.',
                         en: 'Ouch. That\'s the definition of a commodity, not a brand.'
                     }
                 },
                 {
-                    ge: 'იგრძნობით დანაკლისს და დაიწყებდნენ მსგავსი ღირებულებების მქონე ალტერნატივის ძიებას.',
+                    ge: 'იგრძნობდნენ დანაკლისს და დაიწყებდნენ მსგავსი ღირებულებების მქონე ალტერნატივის ძიებას.',
                     en: 'They\'d feel the loss and start hunting for a "similar" alternative.',
                     feedback: {
-                        ge: 'თითქმის შეუცვლელი ხართ.',
+                        ge: 'თითქმის შეუცვლელი ხართ. კიდევ ერთი ბიძგი გჭირდებათ.',
                         en: 'You\'re close to being a "must-have." Just one more push.'
                     }
                 },
@@ -275,7 +247,7 @@
         {
             range: [10, 30],
             label: {
-                ge: 'ფუნდამენტური რევიზია',
+                ge: 'უხილავი ბრენდი',
                 en: 'Fundamental Overhaul'
             },
             ge: 'თქვენი ბრენდი ამჟამად ბაზრის ხმაურში <span class="hl">იკარგება</span>. ეს არ ნიშნავს, რომ პროდუქტია ცუდი, უბრალოდ მას აკლია მკაფიო <span class="hl">„ხერხემალი“</span>, რომელიც მომხმარებელს თქვენს <span class="hl">დამახსოვრებას აიძულებს</span>.',
@@ -287,11 +259,13 @@
                 ge: 'ზრდის პოტენციალი',
                 en: 'Growth Potential'
             },
-            ge: 'მიუხედავად ფუნდამენტური სიმყარისა, თქვენს ბრენდს აქვს <span class="hl">უდიდესი პოტენციალი</span>, გახდეს ბევრად უფრო <span class="hl">კონკურენტუნარიანი</span>. საფუძველი არსებობს, თუმცა სტრატეგიული აქცენტები დასაზუსტებელია, რათა თქვენი ხედვა მომხმარებლამდე <span class="hl">უდანაკარგოდ</span> მივიდეს.',
+            ge: 'მიუხედავად ფუნდამენტური სიმყარისა, თქვენს ბრენდს აქვს <span class="hl">პოტენციალი</span>, გახდეს ბევრად უფრო <span class="hl">კონკურენტუნარიანი</span>. საფუძველი არსებობს, თუმცა სტრატეგიული აქცენტები დასაზუსტებელია, რათა თქვენი ხედვა მომხმარებლამდე <span class="hl">უდანაკარგოდ</span> მივიდეს.',
             en: 'You have a <span class="hl">solid foundation</span>, but there is significant room to sharpen your <span class="hl">competitive edge</span>. The core is there, but your strategic focus needs to be tightened to ensure your vision reaches the customer <span class="hl">without getting diluted</span>.'
         },
         {
-            range: [61, 80],
+            // Widened from [61,80]: this tier now also absorbs the old
+            // [81,92] slice that used to spill into "Rare Air" — see below.
+            range: [61, 92],
             label: {
                 ge: 'სტრატეგიული ოპტიმიზაცია',
                 en: 'Strategic Optimization'
@@ -300,9 +274,15 @@
             en: 'Your brand is <span class="hl">healthy</span> and holds its ground with confidence. To fully capitalize on your resources, you now need to <span class="hl">refine the nuances</span>—the small details that turn a clear brand into an <span class="hl">unmistakable one</span>.'
         },
         {
-            range: [81, 100],
+            // Was [81,100] — 6-of-7 "best" answers (86%) already qualified
+            // for the reverse-close ("you probably don't need us"), which
+            // fires way too easily on self-reported answers. Raised to 93+:
+            // with 7 questions worth 0/5/10 each, that now requires either
+            // a perfect run or 6 top answers plus one strong runner-up —
+            // genuinely rare, as the copy claims.
+            range: [93, 100],
             label: {
-                ge: 'სისტემური ლიდერობა',
+                ge: 'წამყვანი ბრენდი',
                 en: 'Rare Air'
             },
             ge: 'თუ აქამდე თავდაჯერებულად მოხვედით, ჩვენი სერვისები <span class="hl">ნამდვილად არ გჭირდებათ</span>. ნებისმიერ შემთხვევაში, მოხარული ვიქნებით, პირადად გავიცნოთ ასეთი <span class="hl">ძლიერი ბრენდი</span>.',
@@ -325,7 +305,9 @@
         lang: 'ge',
         qIndex: 0,
         score: 0,
-        lastFeedback: null
+        lastFeedback: null,
+        order: [],        // display order of the current question's options
+        orderFor: -1      // which qIndex `order` was generated for
     };
 
     // ============================================================
@@ -367,9 +349,8 @@
             document.getElementById('result-verdict').innerHTML = verdict[state.lang];
         }
         if (screens.final.classList.contains('active')) renderFinal();
-        if (screens.quote.classList.contains('active') && state.lastQuote) {
-            document.getElementById('quote-text').textContent = state.lastQuote.text[state.lang];
-            document.getElementById('quote-author').textContent = state.lastQuote.author[state.lang];
+        if (screens.quote.classList.contains('active')) {
+            document.getElementById('quote-text').textContent = QUOTE[state.lang];
         }
     }
 
@@ -496,9 +477,7 @@
     });
 
     function showQuote(done) {
-        state.lastQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-        document.getElementById('quote-text').textContent = state.lastQuote.text[state.lang];
-        document.getElementById('quote-author').textContent = state.lastQuote.author[state.lang];
+        document.getElementById('quote-text').textContent = QUOTE[state.lang];
         showScreen('quote');
         setTimeout(done, 4000);
     }
@@ -506,22 +485,54 @@
     function startQuiz() {
         state.qIndex = 0;
         state.score = 0;
+        state.orderFor = -1; // force a fresh shuffle if the quiz is retaken
         renderQuestion();
+    }
+
+    // Answers used to render in a fixed worst→best order (0/5/10 points every
+    // time), so by the third question the third option was visibly the "right"
+    // one. That invites flattering yourself instead of answering honestly —
+    // exactly what the landing screen asks you not to do. Shuffling the display
+    // order hides the pattern; points stay bound to each option's ORIGINAL
+    // index, so scoring is untouched.
+    function shuffledOrder(n) {
+        let order;
+        // Fisher-Yates is unbiased, but with only 3 options there's a genuine
+        // 1-in-6 chance it lands back on the original 0,1,2 order by pure
+        // chance — exactly the worst→best pattern this shuffle exists to
+        // hide. Reject that one outcome and re-roll instead of allowing it.
+        do {
+            order = Array.from({ length: n }, (_, i) => i);
+            for (let i = order.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [order[i], order[j]] = [order[j], order[i]];
+            }
+        } while (n > 1 && order.every((v, i) => v === i));
+        return order;
     }
 
     function renderQuestion() {
         const item = QUESTIONS[state.qIndex];
         document.getElementById('question-title').textContent = item.q[state.lang];
 
+        // Only reshuffle when actually moving to a new question. applyLang()
+        // re-renders this screen on a language switch, and reshuffling there
+        // would make the options jump around under the user's cursor.
+        if (state.orderFor !== state.qIndex) {
+            state.order = shuffledOrder(item.options.length);
+            state.orderFor = state.qIndex;
+        }
+
         const list = document.getElementById('answer-list');
         list.innerHTML = '';
-        item.options.forEach((opt, idx) => {
+        state.order.forEach(origIdx => {
+            const opt = item.options[origIdx];
             const li = document.createElement('li');
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'answer-option';
             btn.textContent = opt[state.lang];
-            btn.addEventListener('click', () => selectAnswer(idx));
+            btn.addEventListener('click', () => selectAnswer(origIdx));
             li.appendChild(btn);
             list.appendChild(li);
         });

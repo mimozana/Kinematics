@@ -1,7 +1,12 @@
 @font-face {
     font-family: 'BPGBannerSquare';
     src: url('./fonts/BPGBannerSuperSquareCaps.ttf') format('truetype');
-    font-weight: 400;
+    /* Full range, not just 400: several rules below request
+       font-weight:700/800. Safari/WebKit does strict weight-matching —
+       with only 400 declared it rejects this face for a bold request and
+       falls through to the NEXT font in the stack instead of synthesizing
+       bold, unlike lenient Chrome. */
+    font-weight: 100 900;
     font-style: normal;
     font-display: swap;
 }
@@ -9,7 +14,11 @@
 @font-face {
     font-family: 'DachiLynx';
     src: url('./fonts/DachiTheLynx.otf') format('opentype');
-    font-weight: 400;
+    /* Same fix as above — .quiz-title/.start-btn request 700/800, and
+       without this range Safari skips DachiLynx entirely (falling through
+       to BPGBannerSquare, the next font in the stack) instead of just
+       bolding it. */
+    font-weight: 100 900;
     font-style: normal;
     font-display: swap;
 }

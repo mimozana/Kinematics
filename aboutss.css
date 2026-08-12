@@ -33,7 +33,11 @@
 @font-face {
     font-family: 'BPGBannerSquare';
     src: url('./fonts/BPGBannerSuperSquareCaps.ttf') format('truetype');
-    font-weight: 400;
+    /* Full range, not just 400: the menu requests font-weight:700 and
+       Safari/WebKit refuses this webfont for a weight it wasn't declared
+       for, falling back to the system Georgian font (SF Georgian on Mac).
+       A range resolves every weight to this file, as Chrome already did. */
+    font-weight: 100 900;
     font-style: normal;
 }
 
@@ -679,6 +683,101 @@ body.menu-open .dimmer-overlay {
 @media (max-width: 768px) {
     .hero { height: 68vh; min-height: 420px; }
     .about-section.manifesto { margin-top: -11vh; }
+}
+
+/* ═══ ABOUT YOU — BEAT 1: hero / mirror ═══
+   The cycling word runs once on load, decelerating, then hands off to
+   the settle line. Text sits centered over the existing hero image and
+   its gradient (reused as-is), not a new background. */
+.ay-hero-content {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+    gap: 22px;
+}
+
+.ay-hero-line {
+    font-family: 'Impact', sans-serif;
+    color: #EDEDED;
+    text-transform: uppercase;
+    font-size: clamp(2.1rem, 5.6vw, 4.6rem);
+    line-height: 1.15;
+    letter-spacing: 2px;
+    margin: 0;
+    max-width: 20ch;
+}
+
+.ay-cycle-word {
+    display: inline-block;
+    color: #ce2a0b;
+    min-width: 1ch;
+}
+
+.ay-hero-settle {
+    font-family: 'Anodina', sans-serif;
+    color: #999;
+    font-size: clamp(1rem, 1.8vw, 1.4rem);
+    letter-spacing: 1px;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.ay-hero-settle.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Quiet red kicker label — replaces the old dossier-style ghost
+   numerals (01/02/03) above each statement. Numbering read like a
+   checklist, which undercuts a page arguing against following one;
+   a spoken, editorial label sits better with "quiet confidence." */
+.ay-kicker {
+    display: block;
+    font-family: 'Anodina', sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #ce2a0b;
+    opacity: 0.85;
+    margin: 0 0 16px;
+}
+
+/* BEAT 4 — "us, barely": deliberately smaller than the other beats,
+   the size itself is the restraint the copy is describing */
+.ay-small .mf-body {
+    font-size: clamp(0.95rem, 1.6vw, 1.3rem);
+    color: #999;
+    max-width: 36ch;
+}
+
+/* BEAT 5 — the dare / close. Own section, not folded into the
+   manifesto's reveal system — this is the page's final beat and should
+   read as a deliberate full stop, not one more scroll-reveal card. */
+.ay-close {
+    max-width: 900px;
+    margin: 60px auto 140px;
+    padding: 0 24px;
+    text-align: center;
+}
+
+.ay-close-line {
+    font-family: 'BPGBannerSquare', sans-serif;
+    color: #EDEDED;
+    font-size: clamp(1.3rem, 3vw, 2.2rem);
+    line-height: 1.4;
+    margin: 0 0 6px;
+}
+.ay-close-line--strong {
+    color: #ce2a0b;
+    margin-bottom: 30px;
 }
 
 .contact-info {
@@ -1387,21 +1486,6 @@ body.menu-open .dimmer-overlay {
 .mf-right { margin-left: auto;  text-align: right; }
 .mf-indent { margin-left: 8%; }
 
-/* huge ghost index behind each statement — dossier maroon */
-.mf-index {
-    position: absolute;
-    top: -0.62em;
-    z-index: 0;
-    font-family: 'LGVBigNoodle', 'BPGBannerSquare', sans-serif;
-    font-size: clamp(7rem, 15vw, 14rem);
-    line-height: 1;
-    color: #420808;
-    pointer-events: none;
-    user-select: none;
-}
-.mf-left  .mf-index { left: -0.12em; }
-.mf-right .mf-index { right: -0.08em; }
-
 .mf-head {
     position: relative;
     z-index: 1;
@@ -1479,9 +1563,7 @@ body.menu-open .dimmer-overlay {
         margin-bottom: 90px;
     }
     .mf-indent { margin-left: 0; }
-    .mf-index { font-size: 5.5rem; top: -0.55em; }
-    .mf-left  .mf-index { left: 0; }
-    .mf-right .mf-index { right: 0; }
+    .ay-kicker { font-size: 0.7rem; letter-spacing: 3px; margin-bottom: 12px; }
     .mf-head { font-size: 2.2rem; }
     .mf-body { font-size: 1.05rem; }
     .mf-services-head { font-size: 1.6rem; }
@@ -1521,11 +1603,11 @@ body.menu-open .dimmer-overlay {
 }
 
 /* ── statement blocks ── */
-.manifesto .mf-block .mf-index {
+.manifesto .mf-block .ay-kicker {
     opacity: 0;
-    transform: translateY(26px) scale(0.96);
-    transition: opacity 1s ease,
-                transform 1.1s cubic-bezier(.16, 1, .3, 1);
+    transform: translateY(14px);
+    transition: opacity .7s ease,
+                transform .8s cubic-bezier(.16, 1, .3, 1);
 }
 .manifesto .mf-block .mf-head {
     opacity: 0;
@@ -1541,7 +1623,7 @@ body.menu-open .dimmer-overlay {
     transition: opacity .9s ease .28s,
                 transform .9s cubic-bezier(.16, 1, .3, 1) .28s;
 }
-.manifesto .mf-block.in-view .mf-index,
+.manifesto .mf-block.in-view .ay-kicker,
 .manifesto .mf-block.in-view .mf-head,
 .manifesto .mf-block.in-view .mf-body {
     opacity: 1;
@@ -1576,7 +1658,7 @@ body.menu-open .dimmer-overlay {
 
 @media (prefers-reduced-motion: reduce) {
     .about-top-image { animation: none; transform: none; }
-    .manifesto .mf-block .mf-index,
+    .manifesto .mf-block .ay-kicker,
     .manifesto .mf-block .mf-head,
     .manifesto .mf-block .mf-body,
     .mf-services .mf-services-head,
